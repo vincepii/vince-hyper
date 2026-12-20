@@ -34,9 +34,10 @@ Super + Ctrl + 1..0             │ Move Window Silently to Workspace 1..10
 Super + [ / Super + ]           │ Cycle Previous / Next Workspace
 Super + - / Super + S           │ Toggle Scratchpad Special Workspace
 Super + Shift + -               │ Move Active Window to Scratchpad
-Super + Shift + S / Print       │ Screenshot Region -> Clipboard + Save
-Super + Ctrl + S / Shift+Print  │ Screenshot Region -> Annotate / Edit (satty)
-Super + Alt + S / Ctrl + Print  │ Screenshot Fullscreen -> Clipboard + Save
+Super + Shift + S / Print       │ Screenshot Region -> Copy Only (Toast: Save / Annotate)
+Super + Ctrl + S / Ctrl + Print │ Screenshot Region -> Copy + Save to Disk
+Super + Alt + S / Shift + Print │ Screenshot Region -> Annotate / Edit (satty)
+Super + Ctrl + Alt + S          │ Screenshot Fullscreen -> Copy + Save to Disk
 Super + Shift + C               │ Color Picker (Hex to Clipboard)
 Super + Shift + T               │ Theme Selector (12 Dark & Light Themes)
 Super + Ctrl + W                │ Wallpaper Selector (Pictures & System Wallpapers)

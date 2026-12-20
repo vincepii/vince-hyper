@@ -1,10 +1,24 @@
 #!/usr/bin/env bash
-# Screenshot helper using grim + slurp + wl-copy (+ satty/swappy for annotation)
+# ==============================================================================
+# Screenshot Utility (grim + slurp + wl-copy + satty)
+# ==============================================================================
+# Modes:
+#   screenshot copy    # Region -> Clipboard only (toast has Save & Annotate buttons)
+#   screenshot save    # Region -> Clipboard + ~/Pictures/Screenshots/ (toast has Annotate)
+#   screenshot edit    # Region -> Open directly in satty (Ctrl+C copy, Ctrl+S save)
+#   screenshot full    # Fullscreen -> Clipboard + ~/Pictures/Screenshots/
+#   screenshot window  # Active window -> Clipboard + ~/Pictures/Screenshots/
+# ==============================================================================
+
 set -euo pipefail
 
 DIR="$HOME/Pictures/Screenshots"
-mkdir -p "$DIR"
-FILE="$DIR/screenshot-$(date +'%Y%m%d-%H%M%S').png"
+TS="$(date +'%Y%m%d-%H%M%S')"
+FILE="$DIR/screenshot-$TS.png"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+
+# Prune any old RAM-backed clipboard preview thumbnails older than 60 minutes
+find "$RUNTIME_DIR" -maxdepth 1 -name 'screenshot-clip-*.png' -mmin +60 -delete 2>/dev/null || true
 
 # Read active theme's accent & background hex colors for slurp selection border
 ACCENT_HEX="7aa2f7"
@@ -27,17 +41,54 @@ select_region() {
     slurp -w 2 -c "${ACCENT_HEX}ff" -b "${BG_HEX}55" 2>/dev/null
 }
 
-MODE="${1:-region}"
+MODE="${1:-copy}"
 
 case "$MODE" in
-    region)
+    copy|region-copy)
         GEOM=$(select_region) || exit 0
         [[ -z "$GEOM" ]] && exit 0
+        TMP_FILE="$RUNTIME_DIR/screenshot-clip-$TS-$$.png"
+        grim -g "$GEOM" "$TMP_FILE"
+        wl-copy < "$TMP_FILE"
+
+        if command -v notify-send >/dev/null 2>&1; then
+            (
+                trap 'rm -f "$TMP_FILE"' EXIT
+                if command -v satty >/dev/null 2>&1; then
+                    ACTION="$(notify-send -a "Screenshot" -i "$TMP_FILE" \
+                        --action="save=Save" --action="edit=Annotate" \
+                        "Screenshot Copied" "Copied to clipboard (not saved to disk)" 2>/dev/null || true)"
+                else
+                    ACTION="$(notify-send -a "Screenshot" -i "$TMP_FILE" \
+                        --action="save=Save" \
+                        "Screenshot Copied" "Copied to clipboard (not saved to disk)" 2>/dev/null || true)"
+                fi
+
+                if [[ "$ACTION" == "save" ]]; then
+                    mkdir -p "$DIR"
+                    mv -f "$TMP_FILE" "$FILE"
+                    notify-send -a "Screenshot" -i "$FILE" \
+                        "Screenshot Saved" "Saved to:\n$(basename "$FILE")" 2>/dev/null || true
+                elif [[ "$ACTION" == "edit" ]] && command -v satty >/dev/null 2>&1; then
+                    mkdir -p "$DIR"
+                    satty --filename "$TMP_FILE" --output-filename "$FILE" --early-exit --copy-command "wl-copy"
+                fi
+            ) >/dev/null 2>&1 &
+        else
+            rm -f "$TMP_FILE"
+        fi
+        exit 0
+        ;;
+    save|region|region-save)
+        GEOM=$(select_region) || exit 0
+        [[ -z "$GEOM" ]] && exit 0
+        mkdir -p "$DIR"
         grim -g "$GEOM" "$FILE"
         ;;
     edit|region-edit)
         GEOM=$(select_region) || exit 0
         [[ -z "$GEOM" ]] && exit 0
+        mkdir -p "$DIR"
         if command -v satty >/dev/null 2>&1; then
             grim -g "$GEOM" - | satty --filename - \
                 --output-filename "$FILE" \
@@ -56,9 +107,11 @@ case "$MODE" in
         fi
         ;;
     full)
+        mkdir -p "$DIR"
         grim "$FILE"
         ;;
     window)
+        mkdir -p "$DIR"
         if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
             GEOM=$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
             grim -g "$GEOM" "$FILE"
@@ -67,7 +120,7 @@ case "$MODE" in
         fi
         ;;
     *)
-        echo "Usage: screenshot [region|edit|full|window]" >&2
+        echo "Usage: screenshot [copy|save|edit|full|window]" >&2
         exit 1
         ;;
 esac
@@ -78,12 +131,12 @@ if command -v notify-send >/dev/null 2>&1; then
     if command -v satty >/dev/null 2>&1; then
         (
             ACTION="$(notify-send -a "Screenshot" -i "$FILE" --action="edit=Annotate" \
-                "Screenshot Captured" "Copied to clipboard & saved to:\n$(basename "$FILE")" 2>/dev/null || true)"
+                "Screenshot Saved & Copied" "Copied to clipboard & saved to:\n$(basename "$FILE")" 2>/dev/null || true)"
             if [[ "$ACTION" == "edit" ]]; then
                 satty --filename "$FILE" --output-filename "$FILE" --early-exit --copy-command "wl-copy"
             fi
         ) >/dev/null 2>&1 &
     else
-        notify-send -a "Screenshot" -i "$FILE" "Screenshot Captured" "Copied to clipboard & saved to:\n$(basename "$FILE")" || true
+        notify-send -a "Screenshot" -i "$FILE" "Screenshot Saved & Copied" "Copied to clipboard & saved to:\n$(basename "$FILE")" || true
     fi
 fi

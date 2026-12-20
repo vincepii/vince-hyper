@@ -353,14 +353,15 @@ hl.bind(mainMod .. " + S",             hl.dsp.workspace.toggle_special("scratchp
 hl.bind(mainMod .. " + SHIFT + minus", hl.dsp.window.move({ workspace = "special:scratchpad" }), { description = "Move Window to Scratchpad" })
 
 -- 8. Screenshots & Color Picker
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(screenshot .. " region"), { description = "Screenshot Region -> Clipboard" })
-hl.bind("Print",                   hl.dsp.exec_cmd(screenshot .. " region"), { description = "Screenshot Region -> Clipboard" })
-hl.bind(mainMod .. " + CTRL + S",  hl.dsp.exec_cmd(screenshot .. " edit"),   { description = "Screenshot Region -> Annotate/Edit (satty)" })
-hl.bind("SHIFT + Print",           hl.dsp.exec_cmd(screenshot .. " edit"),   { description = "Screenshot Region -> Annotate/Edit (satty)" })
-hl.bind(mainMod .. " + Print",     hl.dsp.exec_cmd(screenshot .. " edit"),   { description = "Screenshot Region -> Annotate/Edit (satty)" })
-hl.bind(mainMod .. " + ALT + S",   hl.dsp.exec_cmd(screenshot .. " full"),   { description = "Screenshot Fullscreen -> Clipboard" })
-hl.bind("CTRL + Print",            hl.dsp.exec_cmd(screenshot .. " full"),   { description = "Screenshot Fullscreen -> Clipboard" })
-hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a -n"),      { description = "Color Picker (Hex to Clipboard)" })
+hl.bind(mainMod .. " + SHIFT + S",        hl.dsp.exec_cmd(screenshot .. " copy"), { description = "Screenshot Region -> Clipboard Only" })
+hl.bind("Print",                          hl.dsp.exec_cmd(screenshot .. " copy"), { description = "Screenshot Region -> Clipboard Only" })
+hl.bind(mainMod .. " + CTRL + S",         hl.dsp.exec_cmd(screenshot .. " save"), { description = "Screenshot Region -> Clipboard + Save" })
+hl.bind("CTRL + Print",                   hl.dsp.exec_cmd(screenshot .. " save"), { description = "Screenshot Region -> Clipboard + Save" })
+hl.bind(mainMod .. " + ALT + S",          hl.dsp.exec_cmd(screenshot .. " edit"), { description = "Screenshot Region -> Annotate/Edit (satty)" })
+hl.bind("SHIFT + Print",                  hl.dsp.exec_cmd(screenshot .. " edit"), { description = "Screenshot Region -> Annotate/Edit (satty)" })
+hl.bind(mainMod .. " + CTRL + ALT + S",   hl.dsp.exec_cmd(screenshot .. " full"), { description = "Screenshot Fullscreen -> Clipboard + Save" })
+hl.bind(mainMod .. " + Print",            hl.dsp.exec_cmd(screenshot .. " full"), { description = "Screenshot Fullscreen -> Clipboard + Save" })
+hl.bind(mainMod .. " + SHIFT + C",        hl.dsp.exec_cmd("hyprpicker -a -n"),    { description = "Color Picker (Hex to Clipboard)" })
 
 -- 9. Input, Session, Lock & Bar
 hl.bind("code:66",                   hl.dsp.exec_cmd(switchLayout),                    { description = "Switch Keyboard Layout (US <-> IT)" })

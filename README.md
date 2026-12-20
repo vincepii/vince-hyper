@@ -138,9 +138,10 @@ git diff
 | **`Super + [`** / **`Super + ]`** *(or `Super + Scroll`)* | Cycle Previous / Next Workspace (`e-1` / `e+1`) |
 | **`Super + -`** / **`Super + S`** | Toggle Scratchpad Special Workspace |
 | **`Super + Shift + -`** | Move Active Window to Scratchpad |
-| **`Super + Shift + S`** *(or `Print`)* | Screenshot Region -> Clipboard + `~/Pictures/Screenshots/` |
-| **`Super + Ctrl + S`** *(or `Shift + Print` / `Super + Print`)* | Screenshot Region -> Annotate/Edit (`satty`) -> Clipboard + Save |
-| **`Super + Alt + S`** *(or `Ctrl + Print`)* | Screenshot Fullscreen -> Clipboard + Save |
+| **`Super + Shift + S`** *(or `Print`)* | Screenshot Region -> Clipboard Only (Toast buttons: `Save` / `Annotate`) |
+| **`Super + Ctrl + S`** *(or `Ctrl + Print`)* | Screenshot Region -> Clipboard + Save to `~/Pictures/Screenshots/` |
+| **`Super + Alt + S`** *(or `Shift + Print`)* | Screenshot Region -> Annotate/Edit (`satty`) |
+| **`Super + Ctrl + Alt + S`** *(or `Super + Print`)* | Screenshot Fullscreen -> Clipboard + Save |
 | **`Super + Shift + C`** | Color Picker (`hyprpicker` -> Hex to Clipboard) |
 | **`Super + Shift + T`** | Theme Selector (`theme-switcher`, 12 Dark & Light themes) |
 | **`Super + Ctrl + W`** | Wallpaper Selector (`wallpaper-switcher` / Right-click `󰔎` in bar) |
